@@ -84,6 +84,7 @@ This document contains the help content for the `jj` command-line program.
 * [`jj git remote set-url`↴](#jj-git-remote-set-url)
 * [`jj git root`↴](#jj-git-root)
 * [`jj github`↴](#jj-github)
+* [`jj github abandon`↴](#jj-github-abandon)
 * [`jj github download`↴](#jj-github-download)
 * [`jj github upload`↴](#jj-github-upload)
 * [`jj help`↴](#jj-help)
@@ -2267,6 +2268,7 @@ Interact with GitHub Code Reviews
 
 ###### **Subcommands:**
 
+* `abandon` — Abandon/close a PR/CR/Diff on the forge
 * `download` — Download a PR/CR/Diff from the forge
 * `upload` — Upload current stack to the forge
 
@@ -2275,6 +2277,22 @@ Interact with GitHub Code Reviews
 * `--remote <REMOTE>` — The remote to work with (only named remotes are supported)
 
    This defaults to the `git.push` setting. If that is not configured, and if there are multiple remotes, the remote named "origin" will be used.
+
+
+
+## `jj github abandon`
+
+Abandon/close a PR/CR/Diff on the forge
+
+**Usage:** `jj github abandon [OPTIONS] <IDENTIFIER>`
+
+###### **Arguments:**
+
+* `<IDENTIFIER>` — PR/Diff/CR ID
+
+###### **Options:**
+
+* `-m`, `--message <MESSAGE>` — Optional message to include when abandoning/closing the review
 
 
 
