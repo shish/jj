@@ -87,6 +87,7 @@ This document contains the help content for the `jj` command-line program.
 * [`jj github abandon`↴](#jj-github-abandon)
 * [`jj github download`↴](#jj-github-download)
 * [`jj github list`↴](#jj-github-list)
+* [`jj github log`↴](#jj-github-log)
 * [`jj github upload`↴](#jj-github-upload)
 * [`jj help`↴](#jj-help)
 * [`jj interdiff`↴](#jj-interdiff)
@@ -2272,6 +2273,7 @@ Interact with GitHub Code Reviews
 * `abandon` — Abandon/close a PR/CR/Diff on the forge
 * `download` — Download a PR/CR/Diff from the forge
 * `list` — List my open PRs/CRs/Diffs for the current project
+* `log` — Run `jj log` with annotated extra output for code review status
 * `upload` — Upload current stack to the forge
 
 ###### **Options:**
@@ -2319,6 +2321,14 @@ List my open PRs/CRs/Diffs for the current project
 ###### **Options:**
 
 * `--json` — Output in JSON format
+
+
+
+## `jj github log`
+
+Run `jj log` with annotated extra output for code review status
+
+**Usage:** `jj github log`
 
 
 
