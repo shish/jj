@@ -84,6 +84,7 @@ This document contains the help content for the `jj` command-line program.
 * [`jj git remote set-url`↴](#jj-git-remote-set-url)
 * [`jj git root`↴](#jj-git-root)
 * [`jj github`↴](#jj-github)
+* [`jj github download`↴](#jj-github-download)
 * [`jj github upload`↴](#jj-github-upload)
 * [`jj help`↴](#jj-help)
 * [`jj interdiff`↴](#jj-interdiff)
@@ -2266,6 +2267,7 @@ Interact with GitHub Code Reviews
 
 ###### **Subcommands:**
 
+* `download` — Download a PR/CR/Diff from the forge
 * `upload` — Upload current stack to the forge
 
 ###### **Options:**
@@ -2273,6 +2275,18 @@ Interact with GitHub Code Reviews
 * `--remote <REMOTE>` — The remote to work with (only named remotes are supported)
 
    This defaults to the `git.push` setting. If that is not configured, and if there are multiple remotes, the remote named "origin" will be used.
+
+
+
+## `jj github download`
+
+Download a PR/CR/Diff from the forge
+
+**Usage:** `jj github download <IDENTIFIER>`
+
+###### **Arguments:**
+
+* `<IDENTIFIER>` — PR/Diff/CR ID
 
 
 
