@@ -88,6 +88,7 @@ This document contains the help content for the `jj` command-line program.
 * [`jj github download`↴](#jj-github-download)
 * [`jj github list`↴](#jj-github-list)
 * [`jj github log`↴](#jj-github-log)
+* [`jj github rebase`↴](#jj-github-rebase)
 * [`jj github upload`↴](#jj-github-upload)
 * [`jj help`↴](#jj-help)
 * [`jj interdiff`↴](#jj-interdiff)
@@ -2274,6 +2275,7 @@ Interact with GitHub Code Reviews
 * `download` — Download a PR/CR/Diff from the forge
 * `list` — List my open PRs/CRs/Diffs for the current project
 * `log` — Run `jj log` with annotated extra output for code review status
+* `rebase` — Pull from remote and rebase current stack
 * `upload` — Upload current stack to the forge
 
 ###### **Options:**
@@ -2329,6 +2331,23 @@ List my open PRs/CRs/Diffs for the current project
 Run `jj log` with annotated extra output for code review status
 
 **Usage:** `jj github log`
+
+
+
+## `jj github rebase`
+
+Pull from remote and rebase current stack
+
+**Usage:** `jj github rebase [OPTIONS] [REVSET]`
+
+###### **Arguments:**
+
+* `<REVSET>` — Revset to rebase
+
+###### **Options:**
+
+* `-a`, `--all-prs` — Rebase all branches that have an associated CR; skip branches without one
+* `-A`, `--all-branches` — Rebase all branches; use the default merge target for those without a CR
 
 
 
