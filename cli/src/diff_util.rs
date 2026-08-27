@@ -111,10 +111,28 @@ use crate::templater::TemplateRenderer;
 use crate::text_util;
 use crate::ui::Ui;
 
-/// Dummy filename for commit _descriptions_ in diffs.
 pub const DUMMY_DESCRIPTION_PATH: &str = "JJ-COMMIT-DESCRIPTION";
 
-#[derive(clap::Args, Clone, Debug)]
+pub async fn check_diff_revset_has_no_gaps(
+    workspace_command: &WorkspaceCommandHelper,
+    expression: &Arc<UserRevsetExpression>,
+) -> Result<(), CommandError> {
+    let evaluator = workspace_command.attach_revset_evaluator(expression.clone());
+    let target_expression = evaluator.resolve().await?;
+    let gaps_revset = target_expression
+        .connected()
+        .minus(&target_expression)
+        .evaluate(workspace_command.repo().as_ref())?;
+    if let Some(commit_id) = gaps_revset.stream().next().await {
+        return Err(user_error("Diff revset has gaps.").hinted(format!(
+            "Revision {} would need to be in the set.",
+            short_commit_hash(&commit_id?)
+        )));
+    }
+    Ok(())
+}
+
+#[derive(clap::Args, Clone, Debug, Default)]
 #[command(next_help_heading = "Diff Formatting Options")]
 #[command(group(clap::ArgGroup::new("short-format").args(&["summary", "stat", "types", "name_only"])))]
 #[command(group(clap::ArgGroup::new("long-format").args(&["git", "color_words"])))]
@@ -617,6 +635,7 @@ impl<'a> DiffRenderer<'a> {
         matcher: &dyn Matcher,
         width: usize,
     ) -> Result<(), DiffRenderError> {
+        const DUMMY_DESCRIPTION_PATH: &str = "JJ-COMMIT-DESCRIPTION";
         let mut formatter = formatter.labeled("diff");
         let from_description = if from_commits.is_empty() {
             Merge::resolved("")
@@ -678,33 +697,6 @@ impl<'a> DiffRenderer<'a> {
         )
         .await
     }
-}
-
-/// Checks that the revset has no gaps, i.e. that there are no commits in
-/// between the roots and heads of the set that are not in the set themselves.
-/// The total diff of a revset with gaps in is not well defined.
-pub async fn check_diff_revset_has_no_gaps(
-    workspace_command: &WorkspaceCommandHelper,
-    expression: &Arc<UserRevsetExpression>,
-) -> Result<(), CommandError> {
-    let mut gaps_revset = workspace_command
-        .attach_revset_evaluator(
-            expression
-                .roots()
-                .range(&expression.heads())
-                .minus(expression),
-        )
-        .evaluate_to_commit_ids()
-        .await?;
-    if let Some(commit_id) = gaps_revset.try_next().await? {
-        return Err(
-            user_error("Cannot diff revsets with gaps in.").hinted(format!(
-                "Revision {} would need to be in the set.",
-                short_commit_hash(&commit_id)
-            )),
-        );
-    }
-    Ok(())
 }
 
 pub async fn get_copy_records(

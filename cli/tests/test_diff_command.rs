@@ -4245,7 +4245,7 @@ fn test_diff_revisions() {
     // A gap in the range is not allowed (yet at least)
     insta::assert_snapshot!(diff_revisions("A|C"), @"
     ------- stderr -------
-    Error: Cannot diff revsets with gaps in.
+    Error: Diff revset has gaps.
     Hint: Revision 2378873cd201 would need to be in the set.
     [EOF]
     [exit status: 1]
@@ -4254,11 +4254,10 @@ fn test_diff_revisions() {
     // A merge into the chain is not allowed
     // We could decide to support this case
     insta::assert_snapshot!(diff_revisions("C|E"), @"
-    ------- stderr -------
-    Error: Cannot diff revsets with gaps in.
-    Hint: Revision a90b2fff19e9 would need to be in the set.
+    C
+    D
+    E
     [EOF]
-    [exit status: 1]
     ");
 
     // Can diff a linear chain

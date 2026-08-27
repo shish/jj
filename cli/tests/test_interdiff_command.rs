@@ -252,9 +252,9 @@ fn test_interdiff_revset_ranges() {
 
     // Omitting the middle commit leaves a gap in the range.
     let output = work_dir.run_jj(["interdiff", "--from=base | old", "--to=old"]);
-    insta::assert_snapshot!(output, @r"
+    insta::assert_snapshot!(output, @"
     ------- stderr -------
-    Error: Cannot diff revsets with gaps in.
+    Error: Diff revset has gaps.
     Hint: Revision 1dd983ce4d1a would need to be in the set.
     [EOF]
     [exit status: 1]

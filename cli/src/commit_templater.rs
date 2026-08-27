@@ -164,6 +164,30 @@ impl<'repo> CommitTemplateLanguage<'repo> {
         conflict_marker_style: ConflictMarkerStyle,
         extensions: &[impl AsRef<dyn CommitTemplateLanguageExtension>],
     ) -> Self {
+        let extensions = extensions.iter().map(AsRef::as_ref).collect_vec();
+        Self::new_with_extensions(
+            repo,
+            path_converter,
+            workspace_name,
+            revset_parse_context,
+            id_prefix_context,
+            immutable_expression,
+            conflict_marker_style,
+            &extensions,
+        )
+    }
+
+    #[expect(clippy::too_many_arguments)]
+    pub fn new_with_extensions(
+        repo: &'repo dyn Repo,
+        path_converter: &'repo RepoPathUiConverter,
+        workspace_name: &WorkspaceName,
+        revset_parse_context: RevsetParseContext<'repo>,
+        id_prefix_context: &'repo IdPrefixContext,
+        immutable_expression: Arc<UserRevsetExpression>,
+        conflict_marker_style: ConflictMarkerStyle,
+        extensions: &[&dyn CommitTemplateLanguageExtension],
+    ) -> Self {
         let mut type_registry = template_builder::new_core_type_registry();
         operation_templater::register_types(&mut type_registry);
         register_types(&mut type_registry);
@@ -173,7 +197,6 @@ impl<'repo> CommitTemplateLanguage<'repo> {
 
         let mut cache_extensions = ExtensionsMap::empty();
         for extension in extensions {
-            let extension = extension.as_ref();
             extension.register_symbols(&mut symbol_table);
             extension.build_cache_extensions(&mut cache_extensions);
         }
@@ -285,9 +308,7 @@ fn register_types(registry: &mut TemplateTypeRegistry) {
         .register::<Commit>("Commit")
         .serializable()
         .list_serializable();
-    registry
-        .register::<CodeReview>("CodeReview")
-        .serializable();
+    registry.register::<CodeReview>("CodeReview").serializable();
     registry
         .register::<Check>("Check")
         .serializable()
