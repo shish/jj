@@ -66,6 +66,7 @@ use jj_lib::ref_name::WorkspaceNameBuf;
 use jj_lib::repo::Repo;
 use jj_lib::repo::RepoLoader;
 use jj_lib::repo_path::RepoPathBuf;
+use jj_lib::review::{Check, CodeReview, CodeReviewLookup};
 use jj_lib::revset;
 use jj_lib::revset::Revset;
 use jj_lib::revset::RevsetContainingFn;
@@ -259,6 +260,8 @@ impl OperationTemplateEnvironment for CommitTemplateLanguage<'_> {
 }
 
 impl OpaqueTemplateValue for Commit {}
+impl OpaqueTemplateValue for CodeReview {}
+impl OpaqueTemplateValue for Check {}
 impl OpaqueTemplateValue for CommitEvolutionEntry {}
 impl OpaqueTemplateValue for Rc<CommitRef> {}
 impl OpaqueTemplateValue for WorkspaceRef {}
@@ -280,6 +283,13 @@ impl OpaqueTemplateValue for Trailer {}
 fn register_types(registry: &mut TemplateTypeRegistry) {
     registry
         .register::<Commit>("Commit")
+        .serializable()
+        .list_serializable();
+    registry
+        .register::<CodeReview>("CodeReview")
+        .serializable();
+    registry
+        .register::<Check>("Check")
         .serializable()
         .list_serializable();
     registry
@@ -337,6 +347,8 @@ fn register_types(registry: &mut TemplateTypeRegistry) {
 fn register_symbols(table: &mut CommitTemplateSymbolTable<'_>) {
     register_functions(table);
     register_commit_methods(table);
+    register_code_review_methods(table);
+    register_check_methods(table);
     register_commit_evolution_entry_methods(table);
     register_commit_ref_methods(table);
     register_workspace_ref_methods(table);
@@ -554,6 +566,19 @@ fn register_commit_methods(table: &mut CommitTemplateSymbolTable<'_>) {
         |_language, _diagnostics, _build_ctx, self_property, function| {
             function.expect_no_arguments()?;
             let out_property = self_property.map(CryptographicSignature::new);
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+    methods.insert(
+        "review",
+        |language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let lookup = language.cache_extension::<CodeReviewLookup>().cloned();
+            let out_property = self_property.map(move |commit| {
+                lookup
+                    .as_ref()
+                    .and_then(|lookup| lookup.review(commit.id()))
+            });
             Ok(ValueProperty::new(out_property))
         },
     );
@@ -825,6 +850,79 @@ fn register_commit_methods(table: &mut CommitTemplateSymbolTable<'_>) {
             let repo = language.repo;
             let out_property =
                 self_property.map(|commit| commit.id() == repo.store().root_commit_id());
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+}
+
+fn register_code_review_methods(table: &mut CommitTemplateSymbolTable<'_>) {
+    let mut methods = table.register_methods::<CodeReview>();
+    methods.insert(
+        "state_name",
+        |_language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let out_property = self_property.map(|review| review.state_name.clone());
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+    methods.insert(
+        "label",
+        |_language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let out_property = self_property.map(|review| review.clone().label().to_owned());
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+    methods.insert(
+        "url",
+        |_language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let out_property = self_property.map(|review| review.url.to_string());
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+    methods.insert(
+        "checks",
+        |_language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let out_property = self_property.map(|review| review.checks.clone());
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+    methods.insert(
+        "unresolved_comments",
+        |_language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let out_property = self_property.map(|review| review.unresolved_comments);
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+}
+
+fn register_check_methods(table: &mut CommitTemplateSymbolTable<'_>) {
+    let mut methods = table.register_methods::<Check>();
+    methods.insert(
+        "label",
+        |_language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let out_property = self_property.map(|check| check.label().to_owned());
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+    methods.insert(
+        "icon",
+        |_language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let out_property = self_property.map(|check| check.icon().to_owned());
+            Ok(ValueProperty::new(out_property))
+        },
+    );
+    methods.insert(
+        "url",
+        |_language, _diagnostics, _build_ctx, self_property, function| {
+            function.expect_no_arguments()?;
+            let out_property = self_property
+                .map(|check| check.url.map_or_else(String::new, |url| url.to_string()));
             Ok(ValueProperty::new(out_property))
         },
     );
