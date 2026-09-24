@@ -70,6 +70,13 @@ This document contains the help content for the `jj` command-line program.
 * [`jj forgejo log`↴](#jj-forgejo-log)
 * [`jj forgejo rebase`↴](#jj-forgejo-rebase)
 * [`jj forgejo upload`↴](#jj-forgejo-upload)
+* [`jj gitlab`↴](#jj-gitlab)
+* [`jj gitlab abandon`↴](#jj-gitlab-abandon)
+* [`jj gitlab download`↴](#jj-gitlab-download)
+* [`jj gitlab list`↴](#jj-gitlab-list)
+* [`jj gitlab log`↴](#jj-gitlab-log)
+* [`jj gitlab rebase`↴](#jj-gitlab-rebase)
+* [`jj gitlab upload`↴](#jj-gitlab-upload)
 * [`jj gerrit`↴](#jj-gerrit)
 * [`jj gerrit abandon`↴](#jj-gerrit-abandon)
 * [`jj gerrit download`↴](#jj-gerrit-download)
@@ -205,6 +212,7 @@ To get started, see the tutorial at [`jj help -k tutorial`][tutorial].
 * `file` — File operations
 * `fix` — Update files with formatting fixes or other changes
 * `forgejo` — Interact with Forgejo Code Reviews
+* `gitlab` — Interact with Gitlab Code Reviews
 * `gerrit` — Interact with Gerrit Code Review
 * `git` — Commands for working with Git remotes and the underlying Git repo
 * `github` — Interact with GitHub Code Reviews
@@ -1819,6 +1827,110 @@ Pull from remote and rebase current stack
 Upload current stack to the forge
 
 **Usage:** `jj forgejo upload [OPTIONS]`
+
+###### **Options:**
+
+* `-r`, `--revision <REF>` — Ref to push
+
+  Default value: `stack()`
+* `--draft` [alias: `wip`] — Create as a draft/WIP
+* `-m`, `--message <MESSAGE>` — Commit/PR message
+
+
+
+## `jj gitlab`
+
+Interact with Gitlab Code Reviews
+
+**Usage:** `jj gitlab [OPTIONS] <COMMAND>`
+
+###### **Subcommands:**
+
+* `abandon` — Abandon/close a PR/CR/Diff on the forge
+* `download` — Download a PR/CR/Diff from the forge
+* `list` — List my open PRs/CRs/Diffs for the current project
+* `log` — Run `jj log` with annotated extra output for code review status
+* `rebase` — Pull from remote and rebase current stack
+* `upload` — Upload current stack to the forge
+
+###### **Options:**
+
+* `--remote <REMOTE>` — The remote to work with (only named remotes are supported)
+
+   This defaults to the `git.push` setting. If that is not configured, and if there are multiple remotes, the remote named "origin" will be used.
+
+
+
+## `jj gitlab abandon`
+
+Abandon/close a PR/CR/Diff on the forge
+
+**Usage:** `jj gitlab abandon [OPTIONS] <IDENTIFIER>`
+
+###### **Arguments:**
+
+* `<IDENTIFIER>` — PR/Diff/CR ID
+
+###### **Options:**
+
+* `-m`, `--message <MESSAGE>` — Optional message to include when abandoning/closing the review
+
+
+
+## `jj gitlab download`
+
+Download a PR/CR/Diff from the forge
+
+**Usage:** `jj gitlab download <IDENTIFIER>`
+
+###### **Arguments:**
+
+* `<IDENTIFIER>` — PR/Diff/CR ID
+
+
+
+## `jj gitlab list`
+
+List my open PRs/CRs/Diffs for the current project
+
+**Usage:** `jj gitlab list [OPTIONS]`
+
+###### **Options:**
+
+* `--json` — Output in JSON format
+
+
+
+## `jj gitlab log`
+
+Run `jj log` with annotated extra output for code review status
+
+**Usage:** `jj gitlab log`
+
+
+
+## `jj gitlab rebase`
+
+Pull from remote and rebase current stack
+
+**Usage:** `jj gitlab rebase [OPTIONS] [REVSET]`
+
+###### **Arguments:**
+
+* `<REVSET>` — Revset to rebase
+
+###### **Options:**
+
+* `-a`, `--all-prs` — Rebase all branches that have an associated CR; skip branches without one
+* `-A`, `--all-branches` — Rebase all branches; use the default merge target for those without a CR
+
+
+
+## `jj gitlab upload`
+
+Upload current stack to the forge
+
+**Usage:** `jj gitlab upload [OPTIONS]`
 
 ###### **Options:**
 
